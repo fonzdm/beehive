@@ -25,7 +25,7 @@ spec:
           main:
             image:
               repository: alpine # {"$imagepolicy": "flux-system:alpine-imagepolicy:name"}
-              tag: !!float 3.25.1 # {"$imagepolicy": "flux-system:alpine-imagepolicy:tag"}
+              tag: 3.25.1 # {"$imagepolicy": "flux-system:alpine-imagepolicy:tag"}
               digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e # {"$imagepolicy": "flux-system:alpine-imagepolicy:digest"}
               pullPolicy: IfNotPresent
             command:
