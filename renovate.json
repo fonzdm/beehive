@@ -50,6 +50,36 @@
   ],
   "packageRules": [
     {
+      "description": "Container images inside HelmRelease values belong to Flux image automation (ImagePolicy ranges); Renovate only manages charts and sources here",
+      "matchManagers": ["flux"],
+      "matchDatasources": ["docker"],
+      "matchDepTypes": ["!HelmChart"],
+      "enabled": false
+    },
+    {
+      "description": "The NetBird operator chart is an OCIRepository without a layerSelector, so it is not typed as a HelmChart",
+      "matchManagers": ["flux"],
+      "matchPackageNames": ["ghcr.io/netbirdio/helm-charts/netbird-operator"],
+      "enabled": true
+    },
+    {
+      "description": "Chart versions are pinned by version; never add image digests to them",
+      "matchManagers": ["flux"],
+      "matchDepTypes": ["HelmChart"],
+      "pinDigests": false
+    },
+    {
+      "matchManagers": ["flux"],
+      "matchPackageNames": ["ghcr.io/netbirdio/helm-charts/netbird-operator"],
+      "pinDigests": false
+    },
+    {
+      "description": "Python is pinned to 3.13 because coincurve has no wheels for newer versions yet",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["python"],
+      "enabled": false
+    },
+    {
       "description": "Flux controllers are upgraded by the flux-upgrade workflow, which regenerates gotk-components.yaml",
       "matchFileNames": ["**/gotk-components.yaml"],
       "enabled": false
