@@ -53,8 +53,14 @@
       "description": "Container images inside HelmRelease values belong to Flux image automation (ImagePolicy ranges); Renovate only manages charts and sources here",
       "matchManagers": ["flux"],
       "matchDatasources": ["docker"],
-      "matchDepTypes": ["!HelmChart"],
       "enabled": false
+    },
+    {
+      "description": "Re-enable OCI Helm charts, which also use the docker datasource",
+      "matchManagers": ["flux"],
+      "matchDatasources": ["docker"],
+      "matchDepTypes": ["HelmChart"],
+      "enabled": true
     },
     {
       "description": "The NetBird operator chart is an OCIRepository without a layerSelector, so it is not typed as a HelmChart",
