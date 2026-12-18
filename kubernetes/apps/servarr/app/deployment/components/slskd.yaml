@@ -8,6 +8,7 @@ spec:
     chart:
         spec:
             chart: app-template
+            version: 5.3.0
             sourceRef:
                 kind: HelmRepository
                 name: bjw-s
@@ -29,8 +30,9 @@ spec:
                 containers:
                     app:
                         image:
-                            repository: slskd/slskd
-                            tag: latest
+                            repository: slskd/slskd # {"$imagepolicy": "flux-system:slskd-imagepolicy:name"}
+                            tag: 0.26.2 # {"$imagepolicy": "flux-system:slskd-imagepolicy:tag"}
+                            digest: sha256:d0963a3e5b16facd295bf4f2156dad0182f246b1b21a032cae12f5494c694843 # {"$imagepolicy": "flux-system:slskd-imagepolicy:digest"}
                             pullPolicy: IfNotPresent
                         env:
                             TZ: Europe/Rome

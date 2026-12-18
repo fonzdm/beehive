@@ -9,6 +9,7 @@ spec:
   chart:
     spec:
       chart: app-template
+      version: 5.4.0
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -33,8 +34,9 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/flaresolverr/flaresolverr
-              tag: latest
+              repository: ghcr.io/flaresolverr/flaresolverr # {"$imagepolicy": "flux-system:flaresolverr-imagepolicy:name"}
+              tag: v3.5.2 # {"$imagepolicy": "flux-system:flaresolverr-imagepolicy:tag"}
+              digest: sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767 # {"$imagepolicy": "flux-system:flaresolverr-imagepolicy:digest"}
               pullPolicy: IfNotPresent
 
             env:

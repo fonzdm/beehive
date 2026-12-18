@@ -1,0 +1,58 @@
+name: Ditto upstream bump
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ditto-upstream-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - name: Propose upstream revision update
+        env:
+          # A PAT is required so the PR triggers the image build and test workflow.
+          GH_TOKEN: ${{ secrets.PR_PAT }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          upstream=https://gitlab.com/soapbox-pub/ditto-relay.git
+          latest=$(git ls-remote "$upstream" HEAD | cut -f1)
+          [[ "$latest" =~ ^[0-9a-f]{40}$ ]]
+          current=$(cat containers/ditto/upstream-revision)
+          if [ "$latest" = "$current" ]; then
+            echo "Ditto upstream already at $current"
+            exit 0
+          fi
+
+          branch=deps/ditto-upstream
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$branch"
+          printf '%s\n' "$latest" > containers/ditto/upstream-revision
+          git commit -am "chore(deps): update ditto upstream to ${latest:0:8}"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPO}.git" "$branch"
+
+          title="chore(deps): update ditto upstream to ${latest:0:8}"
+          body="Updates \`containers/ditto/upstream-revision\` from \`${current:0:8}\` to \`${latest:0:8}\`.
+
+          Upstream changes: https://gitlab.com/soapbox-pub/ditto-relay/-/compare/${current}...${latest}
+
+          The Ditto image workflow builds and tests this revision on this PR. Merging publishes a new \`build-*\` image; Flux image automation then proposes the deployment update in its own PR."
+          existing=$(gh pr list --repo "$GITHUB_REPO" --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --repo "$GITHUB_REPO" --title "$title" --body "$body"
+          else
+            gh pr create --repo "$GITHUB_REPO" --head "$branch" --base main \
+              --title "$title" --body "$body" --reviewer fonzdm
+          fi

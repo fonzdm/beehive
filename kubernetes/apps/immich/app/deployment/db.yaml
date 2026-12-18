@@ -4,7 +4,7 @@ metadata:
   name: immich-db-cluster
   namespace: immich
 spec:
-  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16-0.3.0 
+  imageName: ghcr.io/tensorchord/cloudnative-vectorchord:16-0.3.0@sha256:69c827b85380454b46260219a93c9fd13942453200d1d07f856a17d7af0df8b2 # {"$imagepolicy": "flux-system:immich-vectorchord-imagepolicy"}
 
   bootstrap:
     initdb:

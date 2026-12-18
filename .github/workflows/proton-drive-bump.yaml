@@ -1,0 +1,65 @@
+name: Proton Drive CLI bump
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proton-drive-bump
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - name: Propose Proton Drive CLI update
+        env:
+          # A PAT is required so the PR triggers the image build and test workflow.
+          GH_TOKEN: ${{ secrets.PR_PAT }}
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          dockerfile=containers/proton-drive-backup/Dockerfile
+          manifest=$(curl --fail --silent --show-error https://proton.me/download/drive/cli/version.json)
+          latest=$(jq -r '[.Releases[] | select(.CategoryName == "Stable")][0].Version' <<<"$manifest")
+          [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          current=$(sed -n 's/^ARG PROTON_DRIVE_VERSION=//p' "$dockerfile")
+          newest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n1)
+          if [ "$latest" = "$current" ] || [ "$newest" != "$latest" ]; then
+            echo "Proton Drive CLI already at $current"
+            exit 0
+          fi
+
+          expected_sha512=$(jq -r --arg v "$latest" \
+            '.Releases[] | select(.Version == $v) | .Files[] | select(.Platform == "linux/x64-musl") | .Sha512CheckSum' <<<"$manifest")
+          curl --fail --silent --show-error --location -o /tmp/proton-drive \
+            "https://proton.me/download/drive/cli/${latest}/linux-x64-musl/proton-drive"
+          printf '%s  %s\n' "$expected_sha512" /tmp/proton-drive | sha512sum -c -
+          sha256=$(sha256sum /tmp/proton-drive | cut -d' ' -f1)
+
+          branch=deps/proton-drive-cli
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B "$branch"
+          sed -i "s/^ARG PROTON_DRIVE_VERSION=.*/ARG PROTON_DRIVE_VERSION=${latest}/; s/^ARG PROTON_DRIVE_SHA256=.*/ARG PROTON_DRIVE_SHA256=${sha256}/" "$dockerfile"
+          git commit -am "chore(deps): update proton-drive cli to ${latest}"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPO}.git" "$branch"
+
+          title="chore(deps): update proton-drive cli to ${latest}"
+          body="Updates the Proton Drive CLI in the backup image from \`${current}\` to \`${latest}\`.
+
+          The binary SHA-512 was verified against Proton's release manifest and the SHA-256 pinned in the Dockerfile was recomputed. The image workflow builds and smoke-tests the image on this PR. Merging publishes a new \`build-*\` image; Flux image automation then proposes the deployment update in its own PR."
+          existing=$(gh pr list --repo "$GITHUB_REPO" --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --repo "$GITHUB_REPO" --title "$title" --body "$body"
+          else
+            gh pr create --repo "$GITHUB_REPO" --head "$branch" --base main \
+              --title "$title" --body "$body" --reviewer fonzdm
+          fi
