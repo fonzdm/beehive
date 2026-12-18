@@ -34,6 +34,7 @@ spec:
   url: https://github.com/fonzdm/qbittorrent-operator.git
   ref:
     branch: main
+    commit: 06fada7994e76ad4b777a1c3decf7ad6e85c50fb
 
 ---
 

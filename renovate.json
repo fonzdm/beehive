@@ -1,0 +1,82 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
+  ],
+  "timezone": "Europe/Rome",
+  "schedule": ["before 6am on monday"],
+  "dependencyDashboard": true,
+  "labels": ["dependencies"],
+  "reviewers": ["fonzdm"],
+  "automerge": false,
+  "prConcurrentLimit": 5,
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
+  "enabledManagers": ["flux", "github-actions", "dockerfile", "custom.regex"],
+  "flux": {
+    "managerFilePatterns": ["/^kubernetes/.+\\.ya?ml$/"]
+  },
+  "customManagers": [
+    {
+      "description": "OpenSearch image pinned as tag@digest (Flux image automation cannot write this format)",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/apps/nostr/opensearch/deployment/release\\.yaml$/",
+        "/^\\.github/workflows/ditto-image\\.yaml$/"
+      ],
+      "matchStrings": [
+        "repository: (?<depName>opensearchproject/opensearch)\\s+tag: (?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+        "(?<depName>opensearchproject/opensearch):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "description": "qbittorrent-operator GitRepository follows main but is pinned to a reviewed commit",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^kubernetes/apps/servarr/app/deployment/resources/repository\\.yaml$/"
+      ],
+      "matchStrings": [
+        "url: (?<packageName>https://github\\.com/fonzdm/qbittorrent-operator\\.git)\\s+ref:\\s+branch: (?<currentValue>\\S+)\\s+commit: (?<currentDigest>[a-f0-9]{40})"
+      ],
+      "datasourceTemplate": "git-refs",
+      "depNameTemplate": "fonzdm/qbittorrent-operator"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Flux controllers are upgraded by the flux-upgrade workflow, which regenerates gotk-components.yaml",
+      "matchFileNames": ["**/gotk-components.yaml"],
+      "enabled": false
+    },
+    {
+      "description": "Ditto base image is a local build tag, not a registry image",
+      "matchFileNames": ["containers/ditto/Dockerfile"],
+      "enabled": false
+    },
+    {
+      "description": "Group bjw-s app-template chart bumps",
+      "matchDepNames": ["app-template"],
+      "groupName": "bjw-s app-template chart"
+    },
+    {
+      "description": "OpenSearch chart and image move together",
+      "matchDepNames": ["opensearch", "opensearchproject/opensearch"],
+      "groupName": "opensearch"
+    },
+    {
+      "description": "GitHub Actions",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    },
+    {
+      "description": "Major updates need an explicit look",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
