@@ -20,9 +20,12 @@ def images(content):
             marker = json.loads(match[2]).get('$imagepolicy', '')
         except json.JSONDecodeError:
             continue
-        if marker.count(':') != 2:
+        parts = marker.split(':')
+        if len(parts) == 2:
+            parts.append('image')
+        if len(parts) != 3:
             continue
-        namespace, policy, field = marker.split(':')
+        namespace, policy, field = parts
         result.setdefault(f'{namespace}:{policy}', {})[field] = match[1].strip('\"\'')
     return result
 
@@ -43,10 +46,10 @@ def main():
             previous = before.get(policy, {})
             if previous == current:
                 continue
-            name = current.get('name', policy)
+            name = current.get('name') or current.get('image', policy).split('@')[0].rsplit(':', 1)[0]
             names.add(name.rsplit('/', 1)[-1])
             changes = []
-            for field in ('name', 'tag', 'digest'):
+            for field in ('name', 'tag', 'digest', 'image'):
                 if previous.get(field) != current.get(field):
                     changes.append(f"{field}: `{cell(previous.get(field, '(unset)'))}` → `{cell(current.get(field, '(unset)'))}`")
             rows.append(f"| `{cell(name)}` | {'<br>'.join(changes)} | `{cell(filename)}` |")

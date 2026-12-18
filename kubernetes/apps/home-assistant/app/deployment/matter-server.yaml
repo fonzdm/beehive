@@ -8,6 +8,7 @@ spec:
   chart:
     spec:
       chart: app-template
+      version: 5.4.0
       sourceRef:
         kind: HelmRepository
         name: bjw-s
@@ -20,8 +21,9 @@ spec:
         initContainers:
           fix-ipv6-ra: 
             image:
-              repository: busybox
-              tag: latest
+              repository: busybox # {"$imagepolicy": "flux-system:busybox-imagepolicy:name"}
+              tag: 1.38.0 # {"$imagepolicy": "flux-system:busybox-imagepolicy:tag"}
+              digest: sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5 # {"$imagepolicy": "flux-system:busybox-imagepolicy:digest"}
             securityContext:
               privileged: true
             command:
@@ -56,8 +58,9 @@ spec:
         containers:
           app:
             image:
-              repository: ghcr.io/matter-js/python-matter-server
-              tag: stable
+              repository: ghcr.io/matter-js/python-matter-server # {"$imagepolicy": "flux-system:matter-server-imagepolicy:name"}
+              tag: stable # {"$imagepolicy": "flux-system:matter-server-imagepolicy:tag"}
+              digest: sha256:6827e352011e2d8c2bde771e446fcf72acc49150ef66bad978816bac1762aad3 # {"$imagepolicy": "flux-system:matter-server-imagepolicy:digest"}
             args:
             - --storage-path
             - /data

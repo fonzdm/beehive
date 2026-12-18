@@ -288,3 +288,213 @@ spec:
       order: asc
   digestReflectionPolicy: Always
   interval: 30m
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: busybox-imagerepo
+  namespace: flux-system
+spec:
+  image: busybox
+  interval: 1h
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: busybox-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: busybox-imagerepo
+  filterTags:
+    pattern: '^1\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=1.36.0 <2.0.0'
+  digestReflectionPolicy: Always
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: alpine-imagerepo
+  namespace: flux-system
+spec:
+  image: alpine
+  interval: 1h
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: alpine-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: alpine-imagerepo
+  filterTags:
+    pattern: '^3\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=3.19.0 <4.0.0'
+  digestReflectionPolicy: Always
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: cloudflared-imagerepo
+  namespace: flux-system
+spec:
+  image: cloudflare/cloudflared
+  interval: 1h
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: cloudflared-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: cloudflared-imagerepo
+  filterTags:
+    pattern: '^[0-9]{4}\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=2026.9.1'
+  digestReflectionPolicy: Always
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: matter-server-imagerepo
+  namespace: flux-system
+spec:
+  image: ghcr.io/matter-js/python-matter-server
+  interval: 1h
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: matter-server-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: matter-server-imagerepo
+  filterTags:
+    pattern: '^stable$'
+  policy:
+    alphabetical: {}
+  digestReflectionPolicy: Always
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: slskd-imagerepo
+  namespace: flux-system
+spec:
+  image: slskd/slskd
+  interval: 1h
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: slskd-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: slskd-imagerepo
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=0.26.0'
+  digestReflectionPolicy: Always
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: flaresolverr-imagerepo
+  namespace: flux-system
+spec:
+  image: ghcr.io/flaresolverr/flaresolverr
+  interval: 1h
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: flaresolverr-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: flaresolverr-imagerepo
+  filterTags:
+    pattern: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=3.5.0'
+  digestReflectionPolicy: Always
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: immich-vectorchord-imagerepo
+  namespace: flux-system
+spec:
+  image: ghcr.io/tensorchord/cloudnative-vectorchord
+  interval: 1h
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: immich-vectorchord-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: immich-vectorchord-imagerepo
+  filterTags:
+    pattern: '^16-(?P<version>0\.3\.[0-9]+)$'
+    extract: '$version'
+  policy:
+    semver:
+      range: '>=0.3.0 <0.4.0'
+  digestReflectionPolicy: Always
+  interval: 1h
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: proton-drive-backup-imagerepo
+  namespace: flux-system
+spec:
+  image: ghcr.io/fonzdm/proton-drive-backup
+  interval: 30m
+
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: proton-drive-backup-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: proton-drive-backup-imagerepo
+  filterTags:
+    pattern: '^build-(?P<timestamp>[0-9]{14})-[0-9a-f]{8}$'
+    extract: '$timestamp'
+  policy:
+    numerical:
+      order: asc
+  digestReflectionPolicy: Always
+  interval: 30m
