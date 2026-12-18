@@ -7,7 +7,9 @@
   ],
   "timezone": "Europe/Rome",
   "schedule": ["before 6am on monday"],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "labels": ["dependencies"],
   "reviewers": ["fonzdm"],
   "automerge": false,
