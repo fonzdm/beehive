@@ -39,8 +39,8 @@ spec:
           app:
             image:
               repository: ghcr.io/cordn-msg/cordn # {"$imagepolicy": "flux-system:nostr-cordn-imagepolicy:name"}
-              tag: v0.5.8 # {"$imagepolicy": "flux-system:nostr-cordn-imagepolicy:tag"}
-              digest: sha256:9086667b1c3e2be5e40de23e6838cb5a3459e42526212495c72406b5c844567b # {"$imagepolicy": "flux-system:nostr-cordn-imagepolicy:digest"}
+              tag: v0.5.9 # {"$imagepolicy": "flux-system:nostr-cordn-imagepolicy:tag"}
+              digest: sha256:1e5398f0d925f421429bede87eef51bb15b42324833e962a431e57133883c4ce # {"$imagepolicy": "flux-system:nostr-cordn-imagepolicy:digest"}
             env:
               CORDN_SERVER_PRIVATE_KEY:
                 valueFrom:
