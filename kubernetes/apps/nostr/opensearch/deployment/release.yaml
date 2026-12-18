@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: opensearch
-      version: 2.38.0
+      version: 3.11.0
       sourceRef:
         kind: HelmRepository
         name: opensearch
@@ -29,7 +29,7 @@ spec:
     replicas: 1
     image:
       repository: opensearchproject/opensearch
-      tag: 2.19.6@sha256:8690b204fe914c60ca76d451ac73bc0481e034d32d3779944c8caca56a2b003f
+      tag: 3.10.1@sha256:e4376b22e50c281676aba06a35eefcb28c6481d956ac751c71f2a4551eb4a108
     opensearchJavaOpts: -Xms512m -Xmx512m
     resources:
       requests:
