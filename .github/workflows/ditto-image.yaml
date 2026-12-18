@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['containers/ditto/**', 'scripts/smoke-ditto.py', '.github/workflows/ditto-image.yaml']
+  pull_request:
+    paths: ['containers/ditto/**', 'scripts/smoke-ditto.py', '.github/workflows/ditto-image.yaml']
   workflow_dispatch:
   schedule:
     - cron: '23 4 * * 1'
@@ -13,12 +15,11 @@ permissions:
   packages: write
 
 concurrency:
-  group: ditto-image
+  group: ditto-image-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
@@ -64,6 +65,7 @@ jobs:
           done
           /tmp/ditto-test-venv/bin/python scripts/smoke-ditto.py ws://localhost:13131/
       - name: Publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REGISTRY_USER: ${{ github.actor }}
