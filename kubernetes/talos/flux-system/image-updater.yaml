@@ -14,7 +14,7 @@ spec:
         branch: main
     commit:
       author:
-        email: alfixdemasi@gmail.com
+        email: 33768748+fonzdm@users.noreply.github.com
         name: fonzdm
       messageTemplate: |
         chore(images): update container images
