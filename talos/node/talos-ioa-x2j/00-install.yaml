@@ -1,4 +1,6 @@
-# Nodo singolo talos-ioa-x2j: disco di installazione live.
-machine:
-  install:
-    disk: /dev/sda
+# Disco di installazione del nodo talos-ioa-x2j (formato v1.14).
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: 'disk.dev_path == "/dev/sda"'

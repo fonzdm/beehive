@@ -1,7 +1,12 @@
-# Patch globale (tutti i nodi): valori presenti nella MachineConfig live v1.13.14
-# (export in ~/talos-backups/2026-12-19/live-mc-v1.13.14.yaml).
+# Patch globale (tutti i nodi).
+# Kubelet: `extraMounts` non ha equivalente nei documenti v1.14 (upgrade guide Talos:
+# "has no equivalent in the new documents"), quindi il kubelet resta nel campo
+# legacy v1alpha1 e il documento KubeletConfig generato viene rimosso per evitare
+# il conflitto "kubelet config is already set in v1alpha1 config".
+# L'immagine kubelet va mantenuta allineata alla versione Kubernetes del cluster.
 machine:
   kubelet:
+    image: ghcr.io/siderolabs/kubelet:v1.33.13
     extraArgs:
       allowed-unsafe-sysctls: net.ipv6.conf.*
     extraMounts:
@@ -14,21 +19,11 @@ machine:
           - rw
     defaultRuntimeSeccompProfileEnabled: true
     disableManifestsDirectory: true
-  sysctls:
-    net.core.rmem_max: "7500000"
-    net.core.wmem_max: "7500000"
   features:
     rbac: true
-    stableHostname: true
     apidCheckExtKeyUsage: true
     diskQuotaSupport: true
-    kubePrism:
-      enabled: true
-      port: 7445
-    hostDNS:
-      enabled: true
-      forwardKubeDNSToHost: true
-  nodeLabels:
-    infra.fonzdm.xyz/node: nas
-    kubernetes.io/os: linux
-    node.kubernetes.io/exclude-from-external-load-balancers: ""
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+$patch: delete
