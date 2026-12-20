@@ -11,6 +11,8 @@ the deployment trigger: Flux reconciles from it.
 | Workload container images (the 17 `ImagePolicy` objects) | Flux image automation | `kubernetes/talos/flux-system/image-updater.yaml` plus `$imagepolicy` markers in manifests |
 | Image update PR (`flux-auto-images-updates` -> `main`) | `staging-auto-pr.yaml` + `.github/scripts/image-update-pr.py` | `.github/workflows/staging-auto-pr.yaml` |
 | Helm chart versions, `OCIRepository` / `GitRepository` refs | Renovate (`flux` manager) | `renovate.json` |
+| Talos release (`talos/topf.yaml` + `TalosUpgrade`) | Renovate (`custom.regex`, approvazione dashboard) | `renovate.json` |
+| Kubernetes release (`talos/topf.yaml` + `KubernetesUpgrade` + immagine kubelet) | Renovate (`custom.regex`, approvazione dashboard) | `renovate.json` |
 | GitHub Actions and `docker://` pins, Dockerfile base images | Renovate | `renovate.json` |
 | OpenSearch `tag@digest` (release + CI test image), qbittorrent-operator commit | Renovate (regex managers) | `renovate.json` |
 | Ditto upstream revision | `ditto-upstream-bump.yaml` (weekly PR) | `containers/ditto/upstream-revision` |

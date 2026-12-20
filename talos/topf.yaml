@@ -1,10 +1,12 @@
-# Talos cluster declarativa (TOPF - Talos Orchestrator by PostFinance)
+# Cluster Talos dichiarativo (TOPF - Talos Orchestrator by PostFinance)
 # Segreti: talsecret.sops.yaml (cifrato SOPS/Age; mai in chiaro nel repo)
 # Riferimenti: https://postfinance.github.io/topf/
 # Verifica: topf --topfconfig talos/topf.yaml apply --dry-run
 clusterName: talos-proxmox-cluster
 clusterEndpoint: https://talos.infra.fonzdm.xyz:6443
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
 kubernetesVersion: v1.33.13
+# renovate: datasource=docker depName=ghcr.io/siderolabs/talos
 talosVersion: v1.14.8
 
 # Immagine installer da factory.talos.dev (Proxmox/nocloud), schematic dal file locale:
