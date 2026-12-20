@@ -1,0 +1,120 @@
+# Talos cluster configuration declarativa (talhelper)
+# Segreti: talsecret.sops.yaml (cifrato SOPS/Age; mai in chiaro nel repo)
+# Generazione: talhelper genconfig -c kubernetes/talos/talconfig.yaml -s kubernetes/talos/talsecret.sops.yaml -o kubernetes/talos/clusterconfig
+clusterName: talos-proxmox-cluster
+talosVersion: v1.13.14
+kubernetesVersion: v1.33.13
+endpoint: https://talos.infra.fonzdm.xyz:6443
+domain: cluster.local
+allowSchedulingOnControlPlanes: true
+clusterPodNets:
+  - 10.244.0.0/16
+clusterSvcNets:
+  - 10.96.0.0/12
+additionalApiServerCertSans:
+  - talos.infra.fonzdm.xyz
+
+# Patch globali applicati a tutte le macchine: replicano 1:1 i valori presenti
+# nella MachineConfig live v1.13.14 (export in ~/talos-backups/2026-12-19).
+patches:
+  - |-
+    machine:
+      kubelet:
+        extraArgs:
+          allowed-unsafe-sysctls: net.ipv6.conf.*
+        extraMounts:
+          - destination: /var/mnt/raid-data
+            type: bind
+            source: /var/mnt/raid-data
+            options:
+              - bind
+              - rshared
+              - rw
+        defaultRuntimeSeccompProfileEnabled: true
+        disableManifestsDirectory: true
+      sysctls:
+        net.core.rmem_max: "7500000"
+        net.core.wmem_max: "7500000"
+      features:
+        rbac: true
+        stableHostname: true
+        apidCheckExtKeyUsage: true
+        diskQuotaSupport: true
+        kubePrism:
+          enabled: true
+          port: 7445
+        hostDNS:
+          enabled: true
+          forwardKubeDNSToHost: true
+      nodeLabels:
+        infra.fonzdm.xyz/node: nas
+        kubernetes.io/os: linux
+        node.kubernetes.io/exclude-from-external-load-balancers: ""
+    cluster:
+      apiServer:
+        disablePodSecurityPolicy: true
+        auditPolicy:
+          apiVersion: audit.k8s.io/v1
+          kind: Policy
+          rules:
+            - level: Metadata
+
+controlPlane:
+  schematic:
+    customization:
+      systemExtensions:
+        officialExtensions:
+          - siderolabs/mdadm
+          - siderolabs/nfs-utils
+          - siderolabs/qemu-guest-agent
+          - siderolabs/util-linux-tools
+
+nodes:
+  - hostname: talos-ioa-x2j
+    ipAddress: 10.0.10.3
+    controlPlane: true
+    installDisk: /dev/sda
+    machineSpec:
+      # Platform nocloud (Proxmox): installer image factory.talos.dev/nocloud-installer/<schematic>:<version>
+      mode: nocloud
+    # Il nodo usa la configurazione di rete "legacy" dentro la MachineConfig
+    # (machine.network): la manteniamo per un apply senza cambi di schema di rete.
+    # Talhelper per v1.13 genera documenti multi-doc HostnameConfig/NetworkConfig:
+    # li rimuoviamo con un delete selector e reinseriamo la rete nel formato live.
+    ignoreHostname: true
+    patches:
+      - |-
+        apiVersion: v1alpha1
+        kind: HostnameConfig
+        $$patch: delete
+      - |-
+        machine:
+          network:
+            interfaces:
+              - interface: eth0
+                dhcp: true
+                vlans:
+                  - vlanId: 4
+                    routes: []
+              - interface: eth1
+                dhcp: false
+                vlans:
+                  - vlanId: 2
+                    routes: []
+                  - vlanId: 3
+                    routes: []
+            nameservers:
+              - 10.0.10.1
+          certSANs:
+            - 10.0.10.3
+            - talos-cp.infra.fonzdm.xyz
+            - talos-cp
+            - talos
+            - talos.infra.fonzdm.xyz
+      - |-
+        apiVersion: v1alpha1
+        kind: ExistingVolumeConfig
+        name: raid-data
+        discovery:
+          volumeSelector:
+            match: '"/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1" in disk.symlinks'
