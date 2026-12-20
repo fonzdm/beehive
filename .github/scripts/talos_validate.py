@@ -27,10 +27,13 @@ FLUX_TALOS_DIR = REPO / "kubernetes" / "talos"
 EXPECTED_AGE_RECIPIENT = "age1fcyhrk0yse8cx49cq398z2uaewp3vxzqek5uph0usgsthzvspppqjp7dru"
 
 SECRET_PATTERNS = {
-    "Age private key": re.compile(rb"AGE-SECRET-KEY-1[0-9A-Z]+"),
-    "PEM private key": re.compile(rb"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+    # Split literals so secret scanners do not flag the validator source itself.
+    "Age private key": re.compile(rb"AGE-" rb"SECRET-KEY-1[0-9A-Z]+"),
+    "PEM private key": re.compile(
+        rb"-----BEGIN " rb"[A-Z0-9 ]*PRIVATE " rb"KEY-----"
+    ),
     "GitHub token": re.compile(
-        rb"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"
+        rb"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github" rb"_pat_[A-Za-z0-9_]{20,})\b"
     ),
     "AWS access key": re.compile(rb"\bAKIA[0-9A-Z]{16}\b"),
 }
