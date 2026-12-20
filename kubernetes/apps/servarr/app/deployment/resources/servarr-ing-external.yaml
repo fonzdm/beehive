@@ -60,14 +60,14 @@ spec:
               number: 8686
         path: /
         pathType: Prefix
-  - host: jellyseerr.media.fonzdm.xyz
+  - host: seerr.media.fonzdm.xyz
     http:
       paths:
       - backend:
           service:
-            name: jellyseerr
+            name: seerr
             port:
-              number: 10241
+              number: 5055
         path: /
         pathType: Prefix
   - host: prowlarr.media.fonzdm.xyz
@@ -95,8 +95,8 @@ spec:
     - jellyfin.media.fonzdm.xyz
     secretName: jellyfin-ing-external-secret
   - hosts:
-    - jellyseerr.media.fonzdm.xyz
-    secretName: jellyseerr-ing-external-secret
+    - seerr.media.fonzdm.xyz
+    secretName: seerr-ing-external-secret
   - hosts:
     - torrent.media.fonzdm.xyz
     secretName: torrent-ing-external-secret

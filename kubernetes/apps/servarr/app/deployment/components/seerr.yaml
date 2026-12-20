@@ -1,0 +1,94 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: seerr
+  namespace: servarr
+spec:
+  interval: 1h0m0s
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: servarr
+  values:
+    controllers:
+      seerr:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          securityContext:
+            fsGroup: 1000
+            fsGroupChangePolicy: OnRootMismatch
+            runAsGroup: 1000
+            runAsNonRoot: true
+            runAsUser: 1000
+        containers:
+          app:
+            image:
+              repository: ghcr.io/seerr-team/seerr # {"$imagepolicy": "flux-system:seerr-imagepolicy:name"}
+              tag: latest # {"$imagepolicy": "flux-system:seerr-imagepolicy:tag"}
+              digest: sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2 # {"$imagepolicy": "flux-system:seerr-imagepolicy:digest"}
+            env:
+              TZ: Europe/Rome
+              HOME: /tmp
+              LOG_LEVEL: info
+            probes:
+              liveness:
+                enabled: true
+                spec:
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/v1/status
+                    port: 5055
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 10
+            resources:
+              requests:
+                cpu: 20m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+    service:
+      app:
+        ports:
+          http:
+            port: 5055
+    persistence:
+      config:
+        enabled: true
+        size: 8Gi
+        storageClass: localpv-raid
+        accessMode: ReadWriteOnce
+        type: persistentVolumeClaim
+        globalMounts:
+        - path: /app/config
+      cache:
+        type: emptyDir
+        globalMounts:
+        - path: /app/.next/cache
+      tmpfs:
+        type: emptyDir
+        globalMounts:
+        - path: /tmp
+          subPath: tmp
