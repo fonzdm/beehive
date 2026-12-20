@@ -1,0 +1,7 @@
+# Volume esistente sul 4TB (scsi1): discovery via symlink by-id, come da live.
+apiVersion: v1alpha1
+kind: ExistingVolumeConfig
+name: raid-data
+discovery:
+  volumeSelector:
+    match: '"/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi1" in disk.symlinks'

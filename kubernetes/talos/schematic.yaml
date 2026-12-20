@@ -1,0 +1,10 @@
+# Schematic image factory: stesse 4 estensioni ufficiali del nodo live v1.13.14.
+# ID atteso (calcolato offline con `topf schematic-ids`):
+# d450da2093a5940d3f790b560c79241b1611504a8b2d846ed3966939f3851e09
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/mdadm
+      - siderolabs/nfs-utils
+      - siderolabs/qemu-guest-agent
+      - siderolabs/util-linux-tools

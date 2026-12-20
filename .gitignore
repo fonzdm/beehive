@@ -2,10 +2,9 @@
 #meaningless test commit
 kubernetes/infrastructure/kube-prometheus-stack/.influx
 kubernetes/talos/talosconfig/*
-# generated/plaintext Talos artifacts (never commit)
-kubernetes/talos/talsecret.yaml
-kubernetes/talos/talenv.yaml
-kubernetes/talos/clusterconfig/
+# generated/plaintext TOPF artifacts (never commit)
+kubernetes/talos/secrets.yaml
+kubernetes/talos/output/
 kubernetes/apps/home-assistant/.env
 docs/code-server-github-login.md
 docs/home-assistant-cloudflare-access.md

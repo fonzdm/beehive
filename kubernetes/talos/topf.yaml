@@ -1,0 +1,21 @@
+# Talos cluster declarativa (TOPF - Talos Orchestrator by PostFinance)
+# Segreti: talsecret.sops.yaml (cifrato SOPS/Age; mai in chiaro nel repo)
+# Riferimenti: https://postfinance.github.io/topf/
+# Verifica: topf apply --dry-run --topfconfig kubernetes/talos/topf.yaml
+clusterName: talos-proxmox-cluster
+clusterEndpoint: https://talos.infra.fonzdm.xyz:6443
+kubernetesVersion: v1.33.13
+talosVersion: v1.13.14
+
+# Immagine installer da factory.talos.dev (Proxmox/nocloud), schematic dal file locale:
+# ID calcolato offline = d450da2093a5940d3f790b560c79241b1611504a8b2d846ed3966939f3851e09
+platform: nocloud
+schematicId: "@schematic.yaml"
+
+# Bundle segreti del cluster esistente (formato talhelper/talosctl, cifrato SOPS/Age)
+secretsPath: talsecret.sops.yaml
+
+nodes:
+  - host: talos-ioa-x2j
+    ip: 10.0.10.3
+    role: control-plane

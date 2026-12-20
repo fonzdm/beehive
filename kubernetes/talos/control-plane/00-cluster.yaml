@@ -1,0 +1,19 @@
+# Patch cluster-level (solo control-plane): allineato alla MachineConfig live v1.13.14.
+cluster:
+  allowSchedulingOnControlPlanes: true
+  network:
+    dnsDomain: cluster.local
+    podSubnets:
+      - 10.244.0.0/16
+    serviceSubnets:
+      - 10.96.0.0/12
+  apiServer:
+    # additionalApiServerCertSans in talconfig -> certSANs del kube-apiserver
+    certSANs:
+      - talos.infra.fonzdm.xyz
+    disablePodSecurityPolicy: true
+    auditPolicy:
+      apiVersion: audit.k8s.io/v1
+      kind: Policy
+      rules:
+        - level: Metadata

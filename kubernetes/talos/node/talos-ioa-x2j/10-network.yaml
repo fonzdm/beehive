@@ -1,0 +1,26 @@
+# Rete e certSANs del nodo talos-ioa-x2j, fedeli alla MachineConfig live v1.13.14.
+# Formato "legacy" machine.network dentro la MachineConfig: nessun cambio di schema
+# di rete sul nodo live durante la migrazione a TOPF (v1.14 multi-doc in seguito).
+machine:
+  network:
+    interfaces:
+      - interface: eth0
+        dhcp: true
+        vlans:
+          - vlanId: 4
+            routes: []
+      - interface: eth1
+        dhcp: false
+        vlans:
+          - vlanId: 2
+            routes: []
+          - vlanId: 3
+            routes: []
+    nameservers:
+      - 10.0.10.1
+  certSANs:
+    - 10.0.10.3
+    - talos-cp.infra.fonzdm.xyz
+    - talos-cp
+    - talos
+    - talos.infra.fonzdm.xyz

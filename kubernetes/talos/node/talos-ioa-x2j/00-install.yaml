@@ -1,0 +1,4 @@
+# Nodo singolo talos-ioa-x2j: disco di installazione live.
+machine:
+  install:
+    disk: /dev/sda

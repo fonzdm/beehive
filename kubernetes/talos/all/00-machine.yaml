@@ -1,0 +1,34 @@
+# Patch globale (tutti i nodi): valori presenti nella MachineConfig live v1.13.14
+# (export in ~/talos-backups/2026-12-19/live-mc-v1.13.14.yaml).
+machine:
+  kubelet:
+    extraArgs:
+      allowed-unsafe-sysctls: net.ipv6.conf.*
+    extraMounts:
+      - destination: /var/mnt/raid-data
+        type: bind
+        source: /var/mnt/raid-data
+        options:
+          - bind
+          - rshared
+          - rw
+    defaultRuntimeSeccompProfileEnabled: true
+    disableManifestsDirectory: true
+  sysctls:
+    net.core.rmem_max: "7500000"
+    net.core.wmem_max: "7500000"
+  features:
+    rbac: true
+    stableHostname: true
+    apidCheckExtKeyUsage: true
+    diskQuotaSupport: true
+    kubePrism:
+      enabled: true
+      port: 7445
+    hostDNS:
+      enabled: true
+      forwardKubeDNSToHost: true
+  nodeLabels:
+    infra.fonzdm.xyz/node: nas
+    kubernetes.io/os: linux
+    node.kubernetes.io/exclude-from-external-load-balancers: ""
