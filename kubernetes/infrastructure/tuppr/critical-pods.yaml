@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: critical-pods-system-upgrade
+  namespace: system-upgrade
+spec:
+  hard:
+    pods: "10"
+  scopeSelector:
+    matchExpressions:
+      - scopeName: PriorityClass
+        operator: In
+        values:
+          - system-node-critical
+          - system-cluster-critical
