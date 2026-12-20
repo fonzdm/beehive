@@ -498,3 +498,31 @@ spec:
       order: asc
   digestReflectionPolicy: Always
   interval: 30m
+
+---
+
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: seerr-imagerepo
+  namespace: flux-system
+spec:
+  image: ghcr.io/seerr-team/seerr
+  interval: 1h
+
+---
+
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: seerr-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: seerr-imagerepo
+  filterTags:
+    pattern: '^latest$'
+  policy:
+    alphabetical: {}
+  digestReflectionPolicy: Always
+  interval: 1h
