@@ -1,0 +1,15 @@
+# Nuovi documenti di default introdotti da Talos v1.14 solo nelle config generate
+# da zero: un nodo aggiornato da v1.13 non li ha. Rimossi per equivalenza 1:1 con
+# lo stato live (nessun cambio di comportamento non pianificato).
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+$patch: delete

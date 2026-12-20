@@ -1,6 +1,0 @@
-# TOPF/Talos machinery genera automaticamente un documento HostnameConfig per i
-# nodi >= v1.12. Il nodo live non lo usa (usa features.stableHostname: true e
-# l'hostname di sistema), quindi lo rimuoviamo per equivalenza 1:1 con il live.
-apiVersion: v1alpha1
-kind: HostnameConfig
-$patch: delete

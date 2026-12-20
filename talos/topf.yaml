@@ -5,7 +5,7 @@
 clusterName: talos-proxmox-cluster
 clusterEndpoint: https://talos.infra.fonzdm.xyz:6443
 kubernetesVersion: v1.33.13
-talosVersion: v1.13.14
+talosVersion: v1.14.8
 
 # Immagine installer da factory.talos.dev (Proxmox/nocloud), schematic dal file locale:
 # ID calcolato offline = d450da2093a5940d3f790b560c79241b1611504a8b2d846ed3966939f3851e09
