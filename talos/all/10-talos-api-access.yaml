@@ -1,0 +1,10 @@
+# Abilita in modo least-privilege l'accesso all'API Talos via ServiceAccount Kubernetes.
+# Usato da tuppr (namespace system-upgrade) per orchestrare gli upgrade dei nodi.
+machine:
+  features:
+    kubernetesTalosAPIAccess:
+      enabled: true
+      allowedRoles:
+        - os:admin
+      allowedKubernetesNamespaces:
+        - system-upgrade
