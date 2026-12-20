@@ -1,0 +1,29 @@
+apiVersion: tuppr.home-operations.com/v1alpha1
+kind: TalosUpgrade
+metadata:
+  name: cluster
+spec:
+  talos:
+    # renovate: datasource=docker depName=ghcr.io/siderolabs/talos
+    version: v1.13.14
+    prePull: true
+  parallelism: 1
+  policy:
+    debug: false
+    force: false
+    nodrain: false
+    placement: hard
+    rebootMode: default
+    stage: false
+    timeout: 15m
+  healthChecks:
+    - apiVersion: v1
+      kind: Node
+      expr: status.conditions.filter(c, c.type == "Ready").all(c, c.status == "True")
+      description: all nodes Ready
+    - apiVersion: apps/v1
+      kind: Deployment
+      name: coredns
+      namespace: kube-system
+      expr: status.readyReplicas == status.replicas
+      description: CoreDNS ready
