@@ -8,7 +8,7 @@ cluster:
     serviceSubnets:
       - 10.96.0.0/12
   apiServer:
-    # additionalApiServerCertSans in talconfig -> certSANs del kube-apiserver
+    # certSANs del kube-apiserver live
     certSANs:
       - talos.infra.fonzdm.xyz
     disablePodSecurityPolicy: true
