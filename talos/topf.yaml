@@ -9,9 +9,9 @@ kubernetesVersion: v1.33.13
 # renovate: datasource=docker depName=ghcr.io/siderolabs/talos
 talosVersion: v1.14.8
 
-# Immagine installer da factory.talos.dev (Proxmox/nocloud), schematic dal file locale:
-# ID calcolato offline = d450da2093a5940d3f790b560c79241b1611504a8b2d846ed3966939f3851e09
-platform: nocloud
+# Bare metal: installer image from factory.talos.dev (metal-installer).
+# Schematic ID is computed offline from schematic.yaml with `topf schematic-ids`.
+platform: metal
 schematicId: "@schematic.yaml"
 
 # Bundle segreti del cluster esistente (formato talhelper/talosctl, cifrato SOPS/Age)

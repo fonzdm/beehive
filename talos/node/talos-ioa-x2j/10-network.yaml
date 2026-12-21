@@ -1,5 +1,5 @@
-# Rete e certSANs del nodo talos-ioa-x2j (formato multi-documento v1.14).
-# eth0: DHCP + VLAN 4; eth1: nessun DHCP + VLAN 2/3; resolver 10.0.10.1.
+# Explicit DHCP on the physical link (auto-DHCP is disabled once the link has
+# any network config documents), plus VLAN 2 for the IoT macvlan NADs.
 machine:
   certSANs:
     - 10.0.10.3
@@ -9,36 +9,12 @@ machine:
     - talos.infra.fonzdm.xyz
 ---
 apiVersion: v1alpha1
-kind: LinkConfig
-name: eth0
----
-apiVersion: v1alpha1
 kind: DHCPv4Config
-name: eth0
----
-apiVersion: v1alpha1
-kind: VLANConfig
-name: eth0.4
-vlanID: 4
-parent: eth0
----
-apiVersion: v1alpha1
-kind: LinkConfig
-name: eth1
+name: enp3s0
 ---
 apiVersion: v1alpha1
 kind: VLANConfig
 name: eth1.2
 vlanID: 2
-parent: eth1
----
-apiVersion: v1alpha1
-kind: VLANConfig
-name: eth1.3
-vlanID: 3
-parent: eth1
----
-apiVersion: v1alpha1
-kind: ResolverConfig
-nameservers:
-  - address: 10.0.10.1
+parent: enp3s0
+up: true
