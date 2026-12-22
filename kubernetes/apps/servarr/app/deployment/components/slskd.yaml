@@ -20,6 +20,7 @@ spec:
     values:
         controllers:
             slskd:
+                replicas: 0
                 type: deployment
                 pod:
                     securityContext:

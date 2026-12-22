@@ -1,0 +1,9 @@
+# Image Factory schematic for the bare-metal node.
+# qemu-guest-agent is intentionally absent (no hypervisor any more).
+# ID computed offline with: topf --topfconfig topf.yaml schematic-ids
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/mdadm
+      - siderolabs/nfs-utils
+      - siderolabs/util-linux-tools

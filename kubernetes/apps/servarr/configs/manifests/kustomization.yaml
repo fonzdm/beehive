@@ -12,3 +12,4 @@ resources:
   - prowlarr-traefik.yaml
   - radarr-traefik.yaml
   - abs-traefik.yaml
+  - seerr-traefik.yaml

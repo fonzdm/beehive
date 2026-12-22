@@ -1,0 +1,8 @@
+# 4TB ext4 data disk (whole disk). Matched by filesystem UUID so it is found
+# regardless of port/device order. Never formatted - only mounted.
+apiVersion: v1alpha1
+kind: ExistingVolumeConfig
+name: raid-data
+discovery:
+  volumeSelector:
+    match: 'volume.name == "ext4" && volume.uuid == "a38713b7-afcc-4217-a668-50bd8d0711d8"'

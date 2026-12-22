@@ -1,0 +1,29 @@
+# Patch globale (tutti i nodi).
+# Kubelet: `extraMounts` non ha equivalente nei documenti v1.14 (upgrade guide Talos:
+# "has no equivalent in the new documents"), quindi il kubelet resta nel campo
+# legacy v1alpha1 e il documento KubeletConfig generato viene rimosso per evitare
+# il conflitto "kubelet config is already set in v1alpha1 config".
+# L'immagine kubelet va mantenuta allineata alla versione Kubernetes del cluster.
+machine:
+  kubelet:
+    image: ghcr.io/siderolabs/kubelet:v1.33.13
+    extraArgs:
+      allowed-unsafe-sysctls: net.ipv6.conf.*
+    extraMounts:
+      - destination: /var/mnt/raid-data
+        type: bind
+        source: /var/mnt/raid-data
+        options:
+          - bind
+          - rshared
+          - rw
+    defaultRuntimeSeccompProfileEnabled: true
+    disableManifestsDirectory: true
+  features:
+    rbac: true
+    apidCheckExtKeyUsage: true
+    diskQuotaSupport: true
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+$patch: delete

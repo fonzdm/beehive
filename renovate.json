@@ -46,6 +46,34 @@
       ],
       "datasourceTemplate": "git-refs",
       "depNameTemplate": "fonzdm/qbittorrent-operator"
+    },
+    {
+      "description": "Talos release: topf.yaml + TalosUpgrade CR",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^talos/topf\\.yaml$/",
+        "/^kubernetes/infrastructure/tuppr/configs/manifests/talos-upgrade\\.yaml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*talosVersion: (?<currentValue>v\\d+\\.\\d+\\.\\d+)",
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*version: (?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ]
+    },
+    {
+      "description": "Kubernetes release: topf.yaml + KubernetesUpgrade CR + kubelet image",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^talos/topf\\.yaml$/",
+        "/^kubernetes/infrastructure/tuppr/configs/manifests/kubernetes-upgrade\\.yaml$/",
+        "/^talos/all/00-machine\\.yaml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*kubernetesVersion: (?<currentValue>v\\d+\\.\\d+\\.\\d+)",
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*version: (?<currentValue>v\\d+\\.\\d+\\.\\d+)",
+        "image: ghcr\\.io/siderolabs/kubelet:(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "ghcr.io/siderolabs/kubelet"
     }
   ],
   "packageRules": [
@@ -115,6 +143,28 @@
       "matchUpdateTypes": ["major"],
       "addLabels": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Talos upgrades: proposta in dashboard, PR solo dopo approvazione; mai saltare una minor",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["ghcr.io/siderolabs/talos"],
+      "dependencyDashboardApproval": true,
+      "schedule": ["at any time"],
+      "separateMajorMinor": true,
+      "separateMinorPatch": true,
+      "minimumReleaseAge": "3 days",
+      "addLabels": ["talos"]
+    },
+    {
+      "description": "Kubernetes upgrades: proposta in dashboard, PR solo dopo approvazione",
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["ghcr.io/siderolabs/kubelet"],
+      "dependencyDashboardApproval": true,
+      "schedule": ["at any time"],
+      "separateMajorMinor": true,
+      "separateMinorPatch": true,
+      "minimumReleaseAge": "3 days",
+      "addLabels": ["kubernetes"]
     }
   ]
 }

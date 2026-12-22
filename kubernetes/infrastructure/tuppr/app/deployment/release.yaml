@@ -1,0 +1,63 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: tuppr
+  namespace: system-upgrade
+spec:
+  interval: 1h0m0s
+  chartRef:
+    kind: OCIRepository
+    name: tuppr
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  values:
+    image:
+      repository: ghcr.io/home-operations/tuppr
+      digest: sha256:f7126e38f49a6e66bcf2d41e2298a02ad6993f9207544d882d4bcf1458c95861
+      pullPolicy: IfNotPresent
+    replicaCount: 1
+    serviceAccount:
+      create: true
+      automount: true
+    talosServiceAccount:
+      create: true
+    webhook:
+      enabled: true
+    rbac:
+      create: true
+      healthCheckRules:
+        - apiGroups: [""]
+          resources: ["nodes"]
+          verbs: ["get", "list", "watch"]
+        - apiGroups: ["apps"]
+          resources: ["deployments"]
+          verbs: ["get", "list", "watch"]
+    controller:
+      logLevel: info
+      logFormat: logfmt
+      leaderElection:
+        enabled: true
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    notification:
+      enabled: false
+    silences:
+      enabled: false
+    monitoring:
+      serviceMonitor:
+        enabled: false
+      prometheusRule:
+        enabled: false
+      dashboards:
+        enabled: false

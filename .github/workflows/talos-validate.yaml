@@ -1,0 +1,77 @@
+name: Talos Validate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      # TOPF config and SOPS-encrypted secrets bundle live in talos/.
+      - 'talos/**'
+      # Guard the Flux Kustomization path against non-Kubernetes YAML (breaks flux-system build).
+      - 'kubernetes/talos/**'
+      - '.sops.yaml'
+      - '.github/scripts/talos_validate.py'
+      - '.github/workflows/talos-validate.yaml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Talos Validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned tools (topf and sops)
+        run: |
+          set -euo pipefail
+          install -d "$RUNNER_TEMP/bin" "$RUNNER_TEMP/tools"
+          curl -fsSL --retry 3 --retry-delay 2 -o "$RUNNER_TEMP/tools/topf_linux_amd64.tar.gz" \
+            https://github.com/postfinance/topf/releases/download/v0.6.2/topf_linux_amd64.tar.gz
+          echo "793dc87c97a6545fd73db82c3558306644d9e6914010f2636d1470cf55272405  $RUNNER_TEMP/tools/topf_linux_amd64.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/tools/topf_linux_amd64.tar.gz" -C "$RUNNER_TEMP/bin" topf
+          curl -fsSL --retry 3 --retry-delay 2 -o "$RUNNER_TEMP/bin/sops" \
+            https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64
+          echo "e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b  $RUNNER_TEMP/bin/sops" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/topf" "$RUNNER_TEMP/bin/sops"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/topf" --version
+          "$RUNNER_TEMP/bin/sops" --version
+
+      - name: Set up validation Python environment
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --disable-pip-version-check --no-cache-dir pyyaml==6.0.3
+
+      - name: Verify SOPS encryption metadata
+        run: |
+          set -euo pipefail
+          status="$("$RUNNER_TEMP/bin/sops" filestatus talos/talsecret.sops.yaml)"
+          echo "$status"
+          echo "$status" | "$RUNNER_TEMP/venv/bin/python" -c 'import json, sys; status = json.load(sys.stdin); assert status.get("encrypted") is True, status'
+
+      - name: Validate Talos config and secret guardrails
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/venv/bin/python" .github/scripts/talos_validate.py
+
+      - name: Validate TOPF schematic IDs without Age key
+        env:
+          HOME: ${{ runner.temp }}/empty-home
+          SOPS_AGE_KEY_FILE: ${{ runner.temp }}/nonexistent-age-key
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME"
+          ids="$("$RUNNER_TEMP/bin/topf" --topfconfig talos/topf.yaml schematic-ids)"
+          echo "$ids"
+          test "$ids" = "6e610fbaedf65e11a1fc33fa48acc2b50a6f62a71a8996ca6a88303bcf36f994"

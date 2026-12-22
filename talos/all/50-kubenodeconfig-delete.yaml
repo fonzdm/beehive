@@ -1,0 +1,8 @@
+# Il documento KubeNodeConfig generato da Talos include di default il taint
+# NoSchedule del control-plane. Il nodo live non ha taint (schedulazione sul
+# control-plane consentita), quindi si ricrea il documento senza taint: non è
+# possibile rimuovere una singola voce dalla mappa con un merge, si cancella e
+# si riaggiunge il documento in due file separati.
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+$patch: delete

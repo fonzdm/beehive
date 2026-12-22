@@ -7,7 +7,7 @@ spec:
   dnsZoneRef:
     name: fonzdm.xyz
   workloadOverride:
-    replicas: 3
+    replicas: 1
     podTemplate:
       spec:
         containers:

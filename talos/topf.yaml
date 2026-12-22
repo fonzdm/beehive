@@ -1,0 +1,23 @@
+# Cluster Talos dichiarativo (TOPF - Talos Orchestrator by PostFinance)
+# Segreti: talsecret.sops.yaml (cifrato SOPS/Age; mai in chiaro nel repo)
+# Riferimenti: https://postfinance.github.io/topf/
+# Verifica: topf --topfconfig talos/topf.yaml apply --dry-run
+clusterName: talos-proxmox-cluster
+clusterEndpoint: https://talos.infra.fonzdm.xyz:6443
+# renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+kubernetesVersion: v1.33.13
+# renovate: datasource=docker depName=ghcr.io/siderolabs/talos
+talosVersion: v1.14.8
+
+# Bare metal: installer image from factory.talos.dev (metal-installer).
+# Schematic ID is computed offline from schematic.yaml with `topf schematic-ids`.
+platform: metal
+schematicId: "@schematic.yaml"
+
+# Bundle segreti del cluster esistente (formato talhelper/talosctl, cifrato SOPS/Age)
+secretsPath: talsecret.sops.yaml
+
+nodes:
+  - host: talos-ioa-x2j
+    ip: 10.0.10.3
+    role: control-plane

@@ -1,0 +1,6 @@
+# Keep the original node name: local PV nodeAffinity is immutable, so a rename
+# would require recreating every PV. Revisit with a planned PV migration.
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: off
+hostname: talos-ioa-x2j

@@ -11,6 +11,8 @@ the deployment trigger: Flux reconciles from it.
 | Workload container images (the 17 `ImagePolicy` objects) | Flux image automation | `kubernetes/talos/flux-system/image-updater.yaml` plus `$imagepolicy` markers in manifests |
 | Image update PR (`flux-auto-images-updates` -> `main`) | `staging-auto-pr.yaml` + `.github/scripts/image-update-pr.py` | `.github/workflows/staging-auto-pr.yaml` |
 | Helm chart versions, `OCIRepository` / `GitRepository` refs | Renovate (`flux` manager) | `renovate.json` |
+| Talos release (`talos/topf.yaml` + `TalosUpgrade`) | Renovate (`custom.regex`, approvazione dashboard) | `renovate.json` |
+| Kubernetes release (`talos/topf.yaml` + `KubernetesUpgrade` + immagine kubelet) | Renovate (`custom.regex`, approvazione dashboard) | `renovate.json` |
 | GitHub Actions and `docker://` pins, Dockerfile base images | Renovate | `renovate.json` |
 | OpenSearch `tag@digest` (release + CI test image), qbittorrent-operator commit | Renovate (regex managers) | `renovate.json` |
 | Ditto upstream revision | `ditto-upstream-bump.yaml` (weekly PR) | `containers/ditto/upstream-revision` |
@@ -28,7 +30,7 @@ and bumping only its version comment would leave it inconsistent.
 3. After merge, the workflow publishes `ghcr.io/fonzdm/<image>:build-<timestamp>-<sha8>`.
 4. Flux image automation (`nostr-ditto-imagepolicy`, `proton-drive-backup-imagepolicy`)
    sees the new tag, pushes to `flux-auto-images-updates`, and the image PR is opened.
-5. `Flux Local` validates the rendered diff; review and merge deploys it.
+5. `flate` validates the rendered diff; review and merge deploys it.
 
 Images are only published from `main`; PR builds never push.
 
@@ -74,7 +76,7 @@ deliberate edit to `image-updater.yaml`.
 - Install the Renovate GitHub App (or self-host Renovate) for `fonzdm/beehive`.
 - Secret `PR_PAT` must be able to push branches and open PRs; PRs it opens trigger
   the validation workflows (PRs from `GITHUB_TOKEN` do not).
-- Protect `main`: require `Flux Local - Success` and the relevant image build
+- Protect `main`: require `Build Success` and the relevant image build
   checks, and require a review. Without this, nothing enforces the gate.
 
 ## Rollback
