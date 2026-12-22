@@ -45,7 +45,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: exporter
-              image: ghcr.io/fonzdm/proton-drive-backup:build-20261218144455-008ee9ee@sha256:86def0caa2c350a8a5d0481953049442e26ad13c69823fd6112f504fcfa28e97 # {"$imagepolicy": "flux-system:proton-drive-backup-imagepolicy"}
+              image: ghcr.io/fonzdm/proton-drive-backup:build-20261222111343-1021bf6d@sha256:7f538dbd0753c77c0d77a774c0323599f0c6a628eb1e37cfed90a004f694e716 # {"$imagepolicy": "flux-system:proton-drive-backup-imagepolicy"}
               imagePullPolicy: IfNotPresent
               env:
                 - name: HOME_ASSISTANT_BACKUP_DIR
