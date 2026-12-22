@@ -2,8 +2,6 @@ name: ☸️ Homelab K8s Cluster CI
 
 on:
   pull_request:
-    paths:
-      - 'kubernetes/**'
     branches:
       - main
 
