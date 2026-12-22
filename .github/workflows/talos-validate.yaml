@@ -74,4 +74,4 @@ jobs:
           mkdir -p "$HOME"
           ids="$("$RUNNER_TEMP/bin/topf" --topfconfig talos/topf.yaml schematic-ids)"
           echo "$ids"
-          test "$ids" = "d450da2093a5940d3f790b560c79241b1611504a8b2d846ed3966939f3851e09"
+          test "$ids" = "6e610fbaedf65e11a1fc33fa48acc2b50a6f62a71a8996ca6a88303bcf36f994"
