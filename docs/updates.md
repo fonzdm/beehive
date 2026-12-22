@@ -8,7 +8,7 @@ the deployment trigger: Flux reconciles from it.
 
 | Dependency | Updater | Where it is configured |
 | --- | --- | --- |
-| Workload container images (the 17 `ImagePolicy` objects) | Flux image automation | `kubernetes/talos/flux-system/image-updater.yaml` plus `$imagepolicy` markers in manifests |
+| Workload container images (the 19 `ImagePolicy` objects) | Flux image automation | `kubernetes/talos/flux-system/image-updater.yaml` plus `$imagepolicy` markers in manifests |
 | Image update PR (`flux-auto-images-updates` -> `main`) | `staging-auto-pr.yaml` + `.github/scripts/image-update-pr.py` | `.github/workflows/staging-auto-pr.yaml` |
 | Helm chart versions, `OCIRepository` / `GitRepository` refs | Renovate (`flux` manager) | `renovate.json` |
 | Talos release (`talos/topf.yaml` + `TalosUpgrade`) | Renovate (`custom.regex`, approvazione dashboard) | `renovate.json` |
@@ -50,6 +50,7 @@ deliberate edit to `image-updater.yaml`.
 | `matter-server` | `stable` alias, tracked by digest |
 | `immich-vectorchord` | tag `16-0.3.x` only (database extension upgrades are manual) |
 | `proton-drive-backup`, `nostr-ditto` | newest `build-<timestamp>-<sha8>` |
+| `rustdesk-server` | semver `>=1.1.15 <1.2.0` |
 
 ## Adding a new app
 

@@ -1,0 +1,117 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/app-template-5.4.0/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: rustdesk
+  namespace: rustdesk
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s
+        namespace: rustdesk
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  values:
+    controllers:
+      rustdesk:
+        type: deployment
+        replicas: 1
+        strategy: Recreate
+        containers:
+          hbbs:
+            image:
+              repository: rustdesk/rustdesk-server # {"$imagepolicy": "flux-system:rustdesk-imagepolicy:name"}
+              tag: 1.1.15 # {"$imagepolicy": "flux-system:rustdesk-imagepolicy:tag"}
+              digest: sha256:10818ec05b179039c6660f4d8e74b303f0db2858bbad2b18e24992ea22d54cd6 # {"$imagepolicy": "flux-system:rustdesk-imagepolicy:digest"}
+            command:
+              - hbbs
+            # Relay address advertised to clients. Keep the old hostname while
+            # the cutover proxy is active, then switch to the cluster address.
+            args:
+              - -r
+              - ws.infra.fonzdm.xyz:21117
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 21116
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 21116
+                  initialDelaySeconds: 10
+                  periodSeconds: 30
+                  failureThreshold: 6
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+          hbbr:
+            image:
+              repository: rustdesk/rustdesk-server # {"$imagepolicy": "flux-system:rustdesk-imagepolicy:name"}
+              tag: 1.1.15 # {"$imagepolicy": "flux-system:rustdesk-imagepolicy:tag"}
+              digest: sha256:10818ec05b179039c6660f4d8e74b303f0db2858bbad2b18e24992ea22d54cd6 # {"$imagepolicy": "flux-system:rustdesk-imagepolicy:digest"}
+            command:
+              - hbbr
+            probes:
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 21117
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 21117
+                  initialDelaySeconds: 10
+                  periodSeconds: 30
+                  failureThreshold: 6
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+    persistence:
+      data:
+        existingClaim: rustdesk-data
+        globalMounts:
+          - path: /root
+      keys:
+        type: secret
+        name: rustdesk-server-keys
+        globalMounts:
+          - path: /root/id_ed25519
+            subPath: id_ed25519
+            readOnly: true
+          - path: /root/id_ed25519.pub
+            subPath: id_ed25519_pub
+            readOnly: true
