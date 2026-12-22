@@ -70,7 +70,7 @@ def main():
         '', '## Deployment and review', '',
         '- Merging this PR into `main` lets Flux reconcile the updated manifests and roll out the affected workloads.',
         '- Review the version changes above and upstream release notes for migration requirements. Digest changes without a tag change represent a new image revision under the same tag.',
-        '- Check the Flux Local validation and rendered manifest diff on this PR before merging. This description does not report their results.',
+        '- Check the cluster validation and rendered manifest diff on this PR before merging. This description does not report their results.',
         '- Home Assistant follows stable version tags; the Servarr policies follow `rolling` tags with pinned digests.',
         '', '## Changed manifests', '',
         *[f'- `{cell(filename)}`' for filename in files],
