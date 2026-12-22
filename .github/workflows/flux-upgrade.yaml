@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
       - name: Propose Flux controller upgrade
         env:
-          # A PAT is required so the PR triggers the Flux Local checks.
+          # A PAT is required so the PR triggers the cluster CI checks.
           GH_TOKEN: ${{ secrets.PR_PAT }}
           GITHUB_REPO: ${{ github.repository }}
         run: |
