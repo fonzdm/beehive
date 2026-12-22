@@ -1,6 +1,8 @@
-# Disco di installazione del nodo talos-ioa-x2j (formato v1.14).
+# Install disk of the bare-metal node: 238 GB NVMe (SPCC M.2), serial 2024091102531.
+# Never match the 4TB data disk (ST4000VN006) or the 1.8TB disk.
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig
 provisioning:
   diskSelector:
-    match: 'disk.dev_path == "/dev/sda"'
+    match: 'disk.serial == "2024091102531"'
+  wipe: true
