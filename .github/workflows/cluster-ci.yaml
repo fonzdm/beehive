@@ -68,11 +68,18 @@ jobs:
           cache: true
       - run: |
           flate diff --base origin/main -o diff > diff.full
-          if [ "$(wc -c < diff.full)" -gt 60000 ]; then
-            head -c 60000 diff.full > diff.patch
-            printf '\n... diff truncated ...\n' >> diff.patch
+          if [ -s diff.full ]; then
+            python3 .github/scripts/summarize-flux-diff.py diff.full > diff.patch
+            {
+              echo '<details><summary>Full rendered diff</summary>'
+              echo
+              echo '```diff'
+              cat diff.full
+              echo '```'
+              echo '</details>'
+            } >> "$GITHUB_STEP_SUMMARY"
           else
-            cp diff.full diff.patch
+            : > diff.patch
           fi
       - name: Generate Diff
         id: diff
@@ -87,9 +94,7 @@ jobs:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           header: ${{ github.event.pull_request.number }}/kubernetes/diff
           message: |-
-            ```diff
             ${{ steps.diff.outputs.diff }}
-            ```
   
   success:
     if: ${{ !cancelled() }}
