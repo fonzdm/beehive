@@ -1,3 +1,6 @@
 creation_rules:
   - path_regex: talos/.*\.sops\.ya?ml$
     age: age1fcyhrk0yse8cx49cq398z2uaewp3vxzqek5uph0usgsthzvspppqjp7dru
+  - path_regex: kubernetes/.*\.sops\.ya?ml$
+    age: age1fcyhrk0yse8cx49cq398z2uaewp3vxzqek5uph0usgsthzvspppqjp7dru
+    encrypted_regex: ^(data|stringData)$

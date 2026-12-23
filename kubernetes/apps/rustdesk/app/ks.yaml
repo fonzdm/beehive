@@ -1,0 +1,28 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  labels:
+    selfhost.security: sops
+  name: &app rustdesk
+  namespace: &namespace rustdesk
+spec:
+  commonMetadata:
+    labels:
+      app.kubernetes.io/name: *app
+  interval: 30m0s
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  path: ./kubernetes/apps/rustdesk/app/deployment
+  prune: true
+  timeout: 10m0s
+  dependsOn:
+    - name: metallb-configs
+      namespace: metallb
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: rustdesk
+      namespace: *namespace
