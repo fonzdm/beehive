@@ -5,6 +5,8 @@
 
 Mono repository for my (yet to scale) homelab cluster, built using <i><b>Bee</b></i>link mini PCs. Trying to use GitOps methodologies and tools such as [Flux ↗](https://fluxcd.io/), [Git(ea) ↗](https://about.gitea.com/) and [Talos ↗](https://www.talos.dev/).
 
+> AI-generated docs:  [📖 Docs ↗](https://deepwiki.com/fonzdm/beehive)
+
 ## 🖥️ Hardware
 
 | Device | OS Disk Size | Data Disk Size | Ram | OS | Function |
