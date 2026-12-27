@@ -106,6 +106,10 @@ script:
                   tag: "{{ notification_tag }}"
                   group: reolink-events
                   alert_once: true
+                  # iOS URL
+                  url: "/control-center?cgc_id=reolink-events&cgc_view=gallery"
+                  # Android URL
+                  clickAction: "/control-center?cgc_id=reolink-events&cgc_view=gallery"
 
   reolink_record_balcone_cucina:
     alias: Reolink - Record clip (Balcone Cucina)
