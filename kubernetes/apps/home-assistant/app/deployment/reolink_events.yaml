@@ -1,3 +1,25 @@
+input_boolean:
+  reolink_clip_recording:
+    name: Reolink clip recording
+    icon: mdi:record-rec
+    initial: true
+  reolink_alarms_alfonso:
+    name: Reolink notifications - Alfonso
+    icon: mdi:bell-ring
+  reolink_alarms_francesca:
+    name: Reolink notifications - Francesca
+    icon: mdi:bell-ring
+
+input_number:
+  reolink_event_retention_days:
+    name: Reolink event retention days
+    min: 1
+    max: 365
+    step: 1
+    mode: box
+    unit_of_measurement: days
+    icon: mdi:calendar-clock
+
 shell_command:
   cleanup_reolink_event_clips: >-
     find /config/media/reolink-events -type f -name '*.mp4'
@@ -29,10 +51,275 @@ command_line:
       state_class: measurement
       icon: mdi:database-arrow-down
 
+script:
+  reolink_notify_users:
+    alias: Reolink - Notify enabled users
+    description: >-
+      Send the event notification to every notification-enabled device belonging
+      to users whose Reolink notification toggle is on.
+    mode: parallel
+    max: 10
+    fields:
+      event_name:
+        description: Event type shown in the notification title
+        required: true
+      camera_name:
+        description: Camera friendly name shown in the notification message
+        required: true
+      clip_name:
+        description: Recorded clip filename
+        required: true
+      notification_tag:
+        description: Notification tag used by the Companion App
+        required: true
+    sequence:
+      - variables:
+          notify_users:
+            - toggle: input_boolean.reolink_alarms_alfonso
+              person: person.alfonso_de_masi
+            - toggle: input_boolean.reolink_alarms_francesca
+              person: person.francesca_ciervo
+      - variables:
+          notify_services: >-
+            {% set ns = namespace(services=[]) %}
+            {% for user in notify_users if is_state(user.toggle, 'on') %}
+              {% for tracker in state_attr(user.person, 'device_trackers') or [] %}
+                {% set device = device_id(tracker) %}
+                {% if device %}
+                  {% for entity in device_entities(device) if entity.startswith('notify.') %}
+                    {% set ns.services = ns.services + ['notify.mobile_app_' ~ entity.split('.')[1]] %}
+                  {% endfor %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+            {{ ns.services | unique | list }}
+      - repeat:
+          for_each: "{{ notify_services }}"
+          sequence:
+            - action: "{{ repeat.item }}"
+              continue_on_error: true
+              data:
+                title: "{{ event_name }} rilevata"
+                message: "{{ camera_name }} - clip disponibile"
+                data:
+                  video: "/media/camera_events/reolink-events/{{ clip_name }}"
+                  tag: "{{ notification_tag }}"
+                  group: reolink-events
+                  alert_once: true
+                  # iOS URL
+                  url: "/control-center?cgc_id=reolink-events&cgc_view=gallery"
+                  # Android URL
+                  clickAction: "/control-center?cgc_id=reolink-events&cgc_view=gallery"
+
+  reolink_record_balcone_cucina:
+    alias: Reolink - Record clip (Balcone Cucina)
+    mode: single
+    max_exceeded: silent
+    fields:
+      trigger_entity:
+        description: Event binary sensor that triggered the recording
+        required: true
+      event_name:
+        description: Event type shown in the notification
+        required: true
+      notification_tag:
+        description: Notification tag used by the Companion App
+        required: true
+    sequence:
+      - variables:
+          clip_name: >-
+            {{ now().strftime('%Y-%m-%d_%H-%M-%S') }}_{{
+              trigger_entity | replace('binary_sensor.', '') }}.mp4
+          camera_name: >-
+            {{ state_attr('camera.balcone_cucina_scorrevole', 'friendly_name') |
+              replace(' Scorrevole', '') }}
+      - action: shell_command.cleanup_reolink_event_clips
+        data:
+          retention_minutes: >-
+            {{ (states('input_number.reolink_event_retention_days') |
+              int(30)) * 1440 }}
+      - action: camera.record
+        target:
+          entity_id: camera.balcone_cucina_scorrevole
+        data:
+          filename: "/config/media/reolink-events/{{ clip_name }}"
+          duration: 15
+          lookback: 5
+      - action: script.reolink_notify_users
+        data:
+          event_name: "{{ event_name }}"
+          camera_name: "{{ camera_name }}"
+          clip_name: "{{ clip_name }}"
+          notification_tag: "{{ notification_tag }}"
+
+  reolink_record_balcone_vialetto:
+    alias: Reolink - Record clip (Balcone Vialetto)
+    mode: single
+    max_exceeded: silent
+    fields:
+      trigger_entity:
+        description: Event binary sensor that triggered the recording
+        required: true
+      event_name:
+        description: Event type shown in the notification
+        required: true
+      notification_tag:
+        description: Notification tag used by the Companion App
+        required: true
+    sequence:
+      - variables:
+          clip_name: >-
+            {{ now().strftime('%Y-%m-%d_%H-%M-%S') }}_{{
+              trigger_entity | replace('binary_sensor.', '') }}.mp4
+          camera_name: >-
+            {{ state_attr('camera.balcone_vialetto_scorrevole', 'friendly_name') |
+              replace(' Scorrevole', '') }}
+      - action: shell_command.cleanup_reolink_event_clips
+        data:
+          retention_minutes: >-
+            {{ (states('input_number.reolink_event_retention_days') |
+              int(30)) * 1440 }}
+      - action: camera.record
+        target:
+          entity_id: camera.balcone_vialetto_scorrevole
+        data:
+          filename: "/config/media/reolink-events/{{ clip_name }}"
+          duration: 15
+          lookback: 5
+      - action: script.reolink_notify_users
+        data:
+          event_name: "{{ event_name }}"
+          camera_name: "{{ camera_name }}"
+          clip_name: "{{ clip_name }}"
+          notification_tag: "{{ notification_tag }}"
+
+  reolink_record_garage_esterno:
+    alias: Reolink - Record clip (Garage Esterno)
+    mode: single
+    max_exceeded: silent
+    fields:
+      trigger_entity:
+        description: Event binary sensor that triggered the recording
+        required: true
+      event_name:
+        description: Event type shown in the notification
+        required: true
+      notification_tag:
+        description: Notification tag used by the Companion App
+        required: true
+    sequence:
+      - variables:
+          clip_name: >-
+            {{ now().strftime('%Y-%m-%d_%H-%M-%S') }}_{{
+              trigger_entity | replace('binary_sensor.', '') }}.mp4
+          camera_name: >-
+            {{ state_attr('camera.garage_esterno_scorrevole', 'friendly_name') |
+              replace(' Scorrevole', '') }}
+      - action: shell_command.cleanup_reolink_event_clips
+        data:
+          retention_minutes: >-
+            {{ (states('input_number.reolink_event_retention_days') |
+              int(30)) * 1440 }}
+      - action: camera.record
+        target:
+          entity_id: camera.garage_esterno_scorrevole
+        data:
+          filename: "/config/media/reolink-events/{{ clip_name }}"
+          duration: 15
+          lookback: 5
+      - action: script.reolink_notify_users
+        data:
+          event_name: "{{ event_name }}"
+          camera_name: "{{ camera_name }}"
+          clip_name: "{{ clip_name }}"
+          notification_tag: "{{ notification_tag }}"
+
+  reolink_record_giardino_posteriore:
+    alias: Reolink - Record clip (Giardino Posteriore)
+    mode: single
+    max_exceeded: silent
+    fields:
+      trigger_entity:
+        description: Event binary sensor that triggered the recording
+        required: true
+      event_name:
+        description: Event type shown in the notification
+        required: true
+      notification_tag:
+        description: Notification tag used by the Companion App
+        required: true
+    sequence:
+      - variables:
+          clip_name: >-
+            {{ now().strftime('%Y-%m-%d_%H-%M-%S') }}_{{
+              trigger_entity | replace('binary_sensor.', '') }}.mp4
+          camera_name: >-
+            {{ state_attr('camera.giardino_posteriore_scorrevole', 'friendly_name') |
+              replace(' Scorrevole', '') }}
+      - action: shell_command.cleanup_reolink_event_clips
+        data:
+          retention_minutes: >-
+            {{ (states('input_number.reolink_event_retention_days') |
+              int(30)) * 1440 }}
+      - action: camera.record
+        target:
+          entity_id: camera.giardino_posteriore_scorrevole
+        data:
+          filename: "/config/media/reolink-events/{{ clip_name }}"
+          duration: 15
+          lookback: 5
+      - action: script.reolink_notify_users
+        data:
+          event_name: "{{ event_name }}"
+          camera_name: "{{ camera_name }}"
+          clip_name: "{{ clip_name }}"
+          notification_tag: "{{ notification_tag }}"
+
+  reolink_record_panoramica_giardino:
+    alias: Reolink - Record clip (Panoramica Giardino)
+    mode: single
+    max_exceeded: silent
+    fields:
+      trigger_entity:
+        description: Event binary sensor that triggered the recording
+        required: true
+      event_name:
+        description: Event type shown in the notification
+        required: true
+      notification_tag:
+        description: Notification tag used by the Companion App
+        required: true
+    sequence:
+      - variables:
+          clip_name: >-
+            {{ now().strftime('%Y-%m-%d_%H-%M-%S') }}_{{
+              trigger_entity | replace('binary_sensor.', '') }}.mp4
+          camera_name: >-
+            {{ state_attr('camera.panoramica_giardino_scorrevole', 'friendly_name') |
+              replace(' Scorrevole', '') }}
+      - action: shell_command.cleanup_reolink_event_clips
+        data:
+          retention_minutes: >-
+            {{ (states('input_number.reolink_event_retention_days') |
+              int(30)) * 1440 }}
+      - action: camera.record
+        target:
+          entity_id: camera.panoramica_giardino_scorrevole
+        data:
+          filename: "/config/media/reolink-events/{{ clip_name }}"
+          duration: 15
+          lookback: 5
+      - action: script.reolink_notify_users
+        data:
+          event_name: "{{ event_name }}"
+          camera_name: "{{ camera_name }}"
+          clip_name: "{{ clip_name }}"
+          notification_tag: "{{ notification_tag }}"
+
 automation:
   - id: reolink_ai_event_notification
     alias: Reolink - AI event notification with clip
-    description: Notify the primary phone and attach a short clip for Reolink AI events.
+    description: Record a short clip per camera and notify enabled users' devices.
     mode: parallel
     max: 10
     triggers:
@@ -56,50 +343,46 @@ automation:
         state: "on"
     variables:
       cameras:
-        binary_sensor.balcone_cucina_animale: camera.balcone_cucina_scorrevole
-        binary_sensor.balcone_cucina_persona: camera.balcone_cucina_scorrevole
-        binary_sensor.balcone_vialetto_animale: camera.balcone_vialetto_scorrevole
-        binary_sensor.balcone_vialetto_persona: camera.balcone_vialetto_scorrevole
-        binary_sensor.garage_esterno_animale: camera.garage_esterno_scorrevole
-        binary_sensor.garage_esterno_persona: camera.garage_esterno_scorrevole
-        binary_sensor.giardino_posteriore_animale: camera.giardino_posteriore_scorrevole
-        binary_sensor.giardino_posteriore_persona: camera.giardino_posteriore_scorrevole
-        binary_sensor.panoramica_giardino_animale: camera.panoramica_giardino_scorrevole
-        binary_sensor.panoramica_giardino_persona: camera.panoramica_giardino_scorrevole
-      camera_entity: "{{ cameras[trigger.entity_id] }}"
-      camera_name: "{{ state_attr(camera_entity, 'friendly_name') | replace(' Scorrevole', '') }}"
+        binary_sensor.balcone_cucina_animale:
+          camera: camera.balcone_cucina_scorrevole
+          script: script.reolink_record_balcone_cucina
+        binary_sensor.balcone_cucina_persona:
+          camera: camera.balcone_cucina_scorrevole
+          script: script.reolink_record_balcone_cucina
+        binary_sensor.balcone_vialetto_animale:
+          camera: camera.balcone_vialetto_scorrevole
+          script: script.reolink_record_balcone_vialetto
+        binary_sensor.balcone_vialetto_persona:
+          camera: camera.balcone_vialetto_scorrevole
+          script: script.reolink_record_balcone_vialetto
+        binary_sensor.garage_esterno_animale:
+          camera: camera.garage_esterno_scorrevole
+          script: script.reolink_record_garage_esterno
+        binary_sensor.garage_esterno_persona:
+          camera: camera.garage_esterno_scorrevole
+          script: script.reolink_record_garage_esterno
+        binary_sensor.giardino_posteriore_animale:
+          camera: camera.giardino_posteriore_scorrevole
+          script: script.reolink_record_giardino_posteriore
+        binary_sensor.giardino_posteriore_persona:
+          camera: camera.giardino_posteriore_scorrevole
+          script: script.reolink_record_giardino_posteriore
+        binary_sensor.panoramica_giardino_animale:
+          camera: camera.panoramica_giardino_scorrevole
+          script: script.reolink_record_panoramica_giardino
+        binary_sensor.panoramica_giardino_persona:
+          camera: camera.panoramica_giardino_scorrevole
+          script: script.reolink_record_panoramica_giardino
+      camera_entity: "{{ cameras[trigger.entity_id]['camera'] }}"
+      recording_script: "{{ cameras[trigger.entity_id]['script'] }}"
       event_name: "{{ 'Persona' if trigger.entity_id.endswith('_persona') else 'Animale' }}"
-      clip_name: >-
-        {{ now().strftime('%Y-%m-%d_%H-%M-%S') }}_{{
-          trigger.entity_id | replace('binary_sensor.', '') }}.mp4
       notification_tag: "reolink-{{ camera_entity | replace('camera.', '') }}"
     actions:
-      - action: shell_command.cleanup_reolink_event_clips
+      - action: "{{ recording_script }}"
         data:
-          retention_minutes: >-
-            {{ (states('input_number.reolink_event_retention_days') |
-              int(30)) * 1440 }}
-      - action: camera.record
-        target:
-          entity_id: "{{ camera_entity }}"
-        data:
-          filename: "/config/media/reolink-events/{{ clip_name }}"
-          duration: 15
-          lookback: 5
-      - if:
-          - condition: state
-            entity_id: input_boolean.reolink_alarms
-            state: "on"
-        then:
-          - action: notify.mobile_app_fonzdm_s25u
-            data:
-              title: "{{ event_name }} rilevata"
-              message: "{{ camera_name }} - clip disponibile"
-              data:
-                video: "/media/camera_events/reolink-events/{{ clip_name }}"
-                tag: "{{ notification_tag }}"
-                group: reolink-events
-                alert_once: true
+          trigger_entity: "{{ trigger.entity_id }}"
+          event_name: "{{ event_name }}"
+          notification_tag: "{{ notification_tag }}"
 
   - id: reolink_disable_notifications_without_recording
     alias: Reolink - Disable notifications when recording is off
@@ -110,7 +393,9 @@ automation:
         entity_id: input_boolean.reolink_clip_recording
         to: "off"
       - trigger: state
-        entity_id: input_boolean.reolink_alarms
+        entity_id:
+          - input_boolean.reolink_alarms_alfonso
+          - input_boolean.reolink_alarms_francesca
         to: "on"
     conditions:
       - condition: state
@@ -119,4 +404,39 @@ automation:
     actions:
       - action: input_boolean.turn_off
         target:
-          entity_id: input_boolean.reolink_alarms
+          entity_id:
+            - input_boolean.reolink_alarms_alfonso
+            - input_boolean.reolink_alarms_francesca
+
+  - id: reolink_sync_camera_push_notifications
+    alias: Reolink - Sync camera push notifications
+    description: >-
+      Keep the Reolink camera push switches aligned with the per-user
+      notification toggles and the clip recording gate.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id:
+          - input_boolean.reolink_clip_recording
+          - input_boolean.reolink_alarms_alfonso
+          - input_boolean.reolink_alarms_francesca
+      - trigger: homeassistant
+        event: start
+    variables:
+      push_enabled: >-
+        {{ is_state('input_boolean.reolink_clip_recording', 'on') and
+           (is_state('input_boolean.reolink_alarms_alfonso', 'on') or
+            is_state('input_boolean.reolink_alarms_francesca', 'on')) }}
+    actions:
+      - repeat:
+          for_each:
+            - switch.panoramica_giardino_notifiche_push
+            - switch.balcone_cucina_notifiche_push
+            - switch.garage_esterno_notifiche_push
+            - switch.giardino_posteriore_notifiche_push
+            - switch.balcone_vialetto_notifiche_push
+          sequence:
+            - action: "switch.turn_{{ 'on' if push_enabled else 'off' }}"
+              continue_on_error: true
+              target:
+                entity_id: "{{ repeat.item }}"
