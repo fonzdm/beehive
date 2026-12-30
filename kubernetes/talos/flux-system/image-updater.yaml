@@ -555,3 +555,32 @@ spec:
       range: '>=1.1.15 <1.2.0'
   digestReflectionPolicy: Always
   interval: 30m
+
+---
+
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: kavita-imagerepo
+  namespace: flux-system
+spec:
+  image: ghcr.io/kareadita/kavita
+  interval: 30m
+
+---
+
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: kavita-imagepolicy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: kavita-imagerepo
+  filterTags:
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+  policy:
+    semver:
+      range: '>=0.9.2 <0.10.0'
+  digestReflectionPolicy: Always
+  interval: 30m

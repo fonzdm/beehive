@@ -13,3 +13,4 @@ resources:
   - radarr-traefik.yaml
   - abs-traefik.yaml
   - seerr-traefik.yaml
+  - kavita-traefik.yaml
