@@ -11,6 +11,7 @@ resources:
   - components/slskd.yaml
   - components/jellyfin.yaml
   - components/audiobookshelf.yaml
+  - components/kavita.yaml
   - components/prowlarr.yaml
   - components/flaresolverr.yaml
   - components/seerr.yaml
